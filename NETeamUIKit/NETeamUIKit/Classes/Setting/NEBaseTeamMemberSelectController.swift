@@ -229,6 +229,7 @@ open class NEBaseTeamMemberSelectController: NEBaseViewController, UITableViewDe
     } else {
       navigationView.moreButton.setTitle(localizable("member_select_sure"), for: .normal)
     }
+    navigationView.notifyActionsChanged()
   }
 
   open func didNeedRefresh() {

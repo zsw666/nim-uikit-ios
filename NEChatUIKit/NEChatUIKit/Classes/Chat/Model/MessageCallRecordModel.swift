@@ -9,6 +9,9 @@ import UIKit
 
 @objcMembers
 open class MessageCallRecordModel: MessageContentModel {
+  /// viewport 重算时需要用到的语音通话标记（原先是 init 内局部变量）
+  private var isAudioRecordForViewport = false
+
   public var attributeStr: NSMutableAttributedString?
 
   public required init(message: NIMMessage?) {
@@ -62,12 +65,24 @@ open class MessageCallRecordModel: MessageContentModel {
       attributeStr?.addAttribute(NSAttributedString.Key.foregroundColor, value: NEKitChatConfig.shared.ui.messageProperties.messageTextColor, range: NSMakeRange(0, attributeStr?.length ?? 0))
     }
 
-    let textSize = attributeStr?.finalSize(.systemFont(ofSize: NEKitChatConfig.shared.ui.messageProperties.messageTextSize), CGSize(width: chat_content_maxW, height: CGFloat.greatestFiniteMagnitude)) ?? .zero
-
-    var h = chat_min_h
-    h = textSize.height + (isAuiodRecord ? 20 : 24)
-    contentSize = CGSize(width: textSize.width + chat_cell_margin * 2, height: h)
+    isAudioRecordForViewport = isAuiodRecord
+    measure()
 
     height = contentSize.height + chat_content_margin * 2 + fullNameHeight
+  }
+
+  private func measure() {
+    let font = UIFont.systemFont(ofSize: NEKitChatConfig.shared.ui.messageProperties.messageTextSize)
+    let maxWidth = viewport?.maximumBubbleWidth ?? chat_content_maxW
+    let textSize = attributeStr?.finalSize(font, CGSize(width: maxWidth, height: CGFloat.greatestFiniteMagnitude)) ?? .zero
+    var h = chat_min_h
+    h = textSize.height + (isAudioRecordForViewport ? 20 : 24)
+    contentSize = CGSize(width: textSize.width + chat_cell_margin * 2, height: h)
+  }
+
+  open override func recalculateForViewport() {
+    let previous = contentSize
+    measure()
+    height += contentSize.height - previous.height
   }
 }

@@ -18,6 +18,19 @@ open class NEBasePinMessageViewController: ChatBaseViewController, UITableViewDa
   var cellClassDic: [String: NEBasePinMessageCell.Type] = [:]
   // pin 列表内容最大宽度
   public var pin_content_maxW = (kScreenWidth - 72)
+  private var measuredPinWidth: CGFloat = 0
+  private var pinHorizontalInset: CGFloat?
+
+  override open func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    // 展开态 pin 页在详情列内，最大宽度必须按列宽重算，不能沿用整窗宽。
+    let width = tableView.bounds.width
+    guard width > 0, width < kScreenWidth - 0.5, width != measuredPinWidth else { return }
+    if pinHorizontalInset == nil { pinHorizontalInset = kScreenWidth - pin_content_maxW }
+    measuredPinWidth = width
+    pin_content_maxW = max(16, width - (pinHorizontalInset ?? 72))
+    tableView.reloadData()
+  }
 
   var playingCell: NEBasePinMessageAudioCell?
   var playingModel: MessageAudioModel?
@@ -275,8 +288,9 @@ open class NEBasePinMessageViewController: ChatBaseViewController, UITableViewDa
         if let session = self.viewmodel.session {
           forwardAlert.context = ChatMessageHelper.getSessionName(session: session)
         }
-        weakSelf?.addChild(forwardAlert)
-        weakSelf?.view.addSubview(forwardAlert.view)
+        if let source = weakSelf {
+          forwardAlert.attach(to: source)
+        }
 
         forwardAlert.sureBlock = { comment in
           if NEChatDetectNetworkTool.shareInstance.manager?.isReachable == false {
@@ -330,8 +344,9 @@ open class NEBasePinMessageViewController: ChatBaseViewController, UITableViewDa
             }
           }
         }
-        weakSelf?.addChild(forwardAlert)
-        weakSelf?.view.addSubview(forwardAlert.view)
+        if let source = weakSelf {
+          forwardAlert.attach(to: source)
+        }
       }
     }
 
@@ -401,7 +416,7 @@ open class NEBasePinMessageViewController: ChatBaseViewController, UITableViewDa
             url: imageUrl
           )
           showController.modalPresentationStyle = .overFullScreen
-          present(showController, animated: false, completion: nil)
+          presentDuoPreview(showController, animated: false, completion: nil)
         }
       }
     } else if model?.message.messageType == .video,
@@ -414,11 +429,11 @@ open class NEBasePinMessageViewController: ChatBaseViewController, UITableViewDa
       if let path = object.path, FileManager.default.fileExists(atPath: path) == true {
         let url = URL(fileURLWithPath: path)
         videoPlayer.videoUrl = url
-        present(videoPlayer, animated: true, completion: nil)
+        presentDuoPreview(videoPlayer, animated: true, completion: nil)
 
       } else if let url = object.url, let remoteUrl = URL(string: url) {
         videoPlayer.videoUrl = remoteUrl
-        present(videoPlayer, animated: true, completion: nil)
+        presentDuoPreview(videoPlayer, animated: true, completion: nil)
       }
 
     } else if model?.message.messageType == .text {

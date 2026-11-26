@@ -127,6 +127,12 @@ open class ValidationMessageViewModel: NSObject, ContactRepoSystemNotiDelegate {
 
   func clearNotiUnreadCount() {
     contactRepo.clearNotificationUnreadCount()
+    // ContactRepo.notiDelegate 是单槽，验证消息页接管后通讯录根页收不到
+    // onNotificationUnreadCountChanged；用广播保证列表红点立即归零。
+    NotificationCenter.default.post(
+      name: NENotificationName.clearValidationMessageUnreadCount,
+      object: nil
+    )
   }
 
   func clearSingleNotifyUnreadCount(notification: NIMSystemNotification) {

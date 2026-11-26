@@ -51,7 +51,8 @@ func ~= <T: Equatable>(caseList: [T], caseOne: T) -> Bool {
 
 // MARK: 常量
 
-public let kScreenWidth: CGFloat = UIScreen.main.bounds.size.width
+/// 折叠屏/分屏下窗口宽度会变化，这里改为按当前窗口计算（原先为 let，首帧即冻结）
+public var kScreenWidth: CGFloat { NEConstant.screenWidth }
 public let kScreenHeight: CGFloat = UIScreen.main.bounds.size.height
 public let kUISreenWidthScale = kScreenWidth / 375.0
 public let kUISreenHeightScale = kScreenHeight / 667.0

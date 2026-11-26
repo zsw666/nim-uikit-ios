@@ -14,7 +14,15 @@ public protocol PinMessageCellDelegate {
 }
 
 @objcMembers
-open class NEBasePinMessageCell: UITableViewCell {
+open class NEBasePinMessageCell: UITableViewCell, NEChatViewportAware {
+  public var chatViewport: NEChatViewport?
+  public var chatBubbleMaxWidth: CGFloat { chatViewport?.maximumBubbleWidth ?? chat_content_maxW }
+
+  public func viewportDidChange() {
+    contentWidth?.constant = chatBubbleMaxWidth
+    contentHeight?.constant = chatBubbleMaxWidth
+  }
+
   public var contentWidth: NSLayoutConstraint?
 
   public var contentHeight: NSLayoutConstraint?

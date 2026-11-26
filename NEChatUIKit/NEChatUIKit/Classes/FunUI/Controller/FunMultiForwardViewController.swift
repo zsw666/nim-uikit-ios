@@ -23,9 +23,9 @@ open class FunMultiForwardViewController: MultiForwardViewController {
   override open func viewDidLoad() {
     super.viewDidLoad()
     view.backgroundColor = .funChatBackgroundColor // 换肤颜色提取
-    brokenNetworkView.errorIcon.isHidden = false
+    brokenNetworkView.errorIconView.isHidden = false
     brokenNetworkView.backgroundColor = .funChatNetworkBrokenBackgroundColor
-    brokenNetworkView.content.textColor = .funChatNetworkBrokenTitleColor
+    brokenNetworkView.contentLabel.textColor = .funChatNetworkBrokenTitleColor
     navigationView.backgroundColor = .funChatBackgroundColor
     navigationView.titleBarBottomLine.backgroundColor = .funChatNavigationBottomLineColor
   }

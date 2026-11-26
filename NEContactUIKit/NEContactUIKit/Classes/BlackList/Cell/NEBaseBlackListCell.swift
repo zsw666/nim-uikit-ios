@@ -51,7 +51,7 @@ open class NEBaseBlackListCell: NEBaseTeamTableViewCell {
       bottomLine.heightAnchor.constraint(equalToConstant: 1),
     ])
 
-    contentView.updateLayoutConstraint(firstItem: titleLabel, seconedItem: contentView, attribute: .right, constant: -80)
+    contentView.updateLayoutConstraint(firstItem: titleLabel, secondItem: contentView, attribute: .right, constant: -80)
   }
 
   func buttonEvent(sender: UIButton) {

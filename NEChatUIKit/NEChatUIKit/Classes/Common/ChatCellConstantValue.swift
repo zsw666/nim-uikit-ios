@@ -27,11 +27,11 @@ public let chat_min_h: CGFloat = 40.0
 // 回复消息replyLabel高度
 public let chat_reply_height: CGFloat = 16.0
 
-// 气泡最大宽度
-public let chat_content_maxW: CGFloat = (kScreenWidth - 136)
+// 气泡最大宽度（跟随当前窗口；聊天页接入 viewport 后由 viewport 覆盖）
+public var chat_content_maxW: CGFloat { kScreenWidth - 136 }
 
 // 文本内容最大宽度
-public let chat_text_maxW: CGFloat = chat_content_maxW - 2 * chat_content_margin
+public var chat_text_maxW: CGFloat { chat_content_maxW - 2 * chat_content_margin }
 
 // pin消息需要增加的高度
 public let chat_pin_height: CGFloat = 16.0

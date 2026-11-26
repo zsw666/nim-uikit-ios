@@ -6,8 +6,17 @@
 import UIKit
 
 @objcMembers
-open class NEBaseChatMessageTipCell: UITableViewCell {
+open class NEBaseChatMessageTipCell: UITableViewCell, NEChatViewportAware {
   var timeLabelHeightAnchor: NSLayoutConstraint? // 消息时间高度约束
+
+  public var chatViewport: NEChatViewport?
+  private lazy var tipWidthConstraint = contentLabel.widthAnchor.constraint(equalToConstant: chatBubbleMaxWidth)
+
+  var chatBubbleMaxWidth: CGFloat { chatViewport?.maximumBubbleWidth ?? chat_content_maxW }
+
+  public func viewportDidChange() {
+    tipWidthConstraint.constant = chatBubbleMaxWidth
+  }
 
   override public init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -34,7 +43,7 @@ open class NEBaseChatMessageTipCell: UITableViewCell {
     NSLayoutConstraint.activate([
       contentLabel.topAnchor.constraint(equalTo: timeLabel.bottomAnchor, constant: 4),
       contentLabel.centerXAnchor.constraint(equalTo: contentView.centerXAnchor),
-      contentLabel.widthAnchor.constraint(equalToConstant: chat_content_maxW),
+      tipWidthConstraint,
     ])
   }
 

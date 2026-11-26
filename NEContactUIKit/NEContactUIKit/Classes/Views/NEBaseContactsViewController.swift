@@ -23,6 +23,44 @@ open class NEBaseContactsViewController: UIViewController, UITableViewDelegate, 
   public var viewModel = ContactViewModel(contactHeaders: nil)
   private var lastTitleIndex = 0
 
+  /// 折叠屏双栏：左列保留在当前联系人时的行选中底色（宿主注入，nil 关闭）。
+  public var listSelectionBackgroundColor: UIColor? {
+    didSet {
+      guard oldValue != listSelectionBackgroundColor, isViewLoaded else { return }
+      for cell in tableView.visibleCells {
+        cell.ne_setSelectionBackgroundColor(listSelectionBackgroundColor)
+      }
+      if listSelectionBackgroundColor != nil { restoreAdaptiveSelection() }
+    }
+  }
+
+  private var adaptiveSelectedContactKey: String?
+
+  private func adaptiveKey(for contact: ContactInfo) -> String {
+    let accountId = contact.user?.userId ?? ""
+    return "\(contact.contactCellType)|\(contact.router)|\(accountId)"
+  }
+
+  public func clearAdaptiveSelection() {
+    adaptiveSelectedContactKey = nil
+    if let selected = tableView.indexPathForSelectedRow {
+      tableView.deselectRow(at: selected, animated: false)
+    }
+  }
+
+  private func restoreAdaptiveSelection() {
+    guard listSelectionBackgroundColor != nil,
+          let selectedKey = adaptiveSelectedContactKey else { return }
+    for (section, data) in viewModel.contacts.enumerated() {
+      if let row = data.contacts.firstIndex(where: { adaptiveKey(for: $0) == selectedKey }) {
+        let indexPath = IndexPath(row: row, section: section)
+        tableView.layoutIfNeeded()
+        tableView.selectRow(at: indexPath, animated: false, scrollPosition: .none)
+        return
+      }
+    }
+  }
+
   public var bodyTopViewHeight: CGFloat = 0 {
     didSet {
       bodyTopViewHeightAnchor?.constant = bodyTopViewHeight
@@ -80,6 +118,17 @@ open class NEBaseContactsViewController: UIViewController, UITableViewDelegate, 
     loadData(fetch: true)
 
     NotificationCenter.default.addObserver(self, selector: #selector(didRefreshTable), name: NENotificationName.updateFriendInfo, object: nil)
+    NotificationCenter.default.addObserver(self,
+                                           selector: #selector(validationUnreadDidClear),
+                                           name: NENotificationName.clearValidationMessageUnreadCount,
+                                           object: nil)
+  }
+
+  /// 验证消息已读后立即归零入口红点，不依赖已被接管的 SDK 单槽回调。
+  @objc private func validationUnreadDidClear() {
+    guard viewModel.unreadCount != 0 else { return }
+    viewModel.unreadCount = 0
+    didRefreshTable()
   }
 
   deinit {
@@ -235,9 +284,12 @@ open class NEBaseContactsViewController: UIViewController, UITableViewDelegate, 
     tableView.separatorStyle = .none
     tableView.delegate = self
     tableView.dataSource = self
-    tableView.backgroundColor = UIColor.ne_backgroundColor
+    // 与 v10 一致：列表/索引条沿用页面底色，避免双栏右缘露出灰色竖条。
+    tableView.backgroundColor = .clear
     tableView.sectionFooterHeight = 0
     tableView.sectionIndexColor = .ne_greyText
+    tableView.sectionIndexBackgroundColor = .white
+    tableView.sectionIndexTrackingBackgroundColor = .white
 
     tableView.tableHeaderView = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: 0.1))
     return tableView
@@ -334,8 +386,15 @@ open class NEBaseContactsViewController: UIViewController, UITableViewDelegate, 
     52
   }
 
+  open func tableView(_ tableView: UITableView,
+                      willDisplay cell: UITableViewCell,
+                      forRowAt indexPath: IndexPath) {
+    cell.ne_setSelectionBackgroundColor(listSelectionBackgroundColor)
+  }
+
   open func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     let info = viewModel.contacts[indexPath.section].contacts[indexPath.row]
+    adaptiveSelectedContactKey = adaptiveKey(for: info)
 
     if info.contactCellType == ContactCellType.ContactOthers.rawValue {
       if let headerItemClick = NEKitContactConfig.shared.ui.headerItemClick {
@@ -385,6 +444,7 @@ open class NEBaseContactsViewController: UIViewController, UITableViewDelegate, 
 
   func didRefreshTable() {
     tableView.reloadData()
+    restoreAdaptiveSelection()
   }
 
 //    MARK: SystemMessageProviderDelegate
@@ -447,6 +507,8 @@ extension NEBaseContactsViewController {
   // MARK: TabNavigationViewDelegate
 
   open func searchAction() {
+    // 搜索不是左列的行：先清掉过期选中，避免旧联系人行继续高亮。
+    clearAdaptiveSelection()
     if let searchBlock = NEKitContactConfig.shared.ui.titleBarRight2Click {
       searchBlock()
       return
@@ -455,6 +517,8 @@ extension NEBaseContactsViewController {
   }
 
   open func didClickAddBtn() {
+    // 添加好友不是左列的行：同样先清掉过期选中。
+    clearAdaptiveSelection()
     if let addBlock = NEKitContactConfig.shared.ui.titleBarRightClick {
       addBlock()
       return

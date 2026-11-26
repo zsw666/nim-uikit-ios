@@ -11,7 +11,7 @@ open class ContactsSelectedViewController: NEBaseContactsSelectedViewController 
   override init(filterUsers: Set<String>? = nil) {
     super.init(filterUsers: filterUsers)
     customCells = [ContactCellType.ContactPerson.rawValue: ContactSelectedCell.self]
-    view.backgroundColor = .ne_backcolor
+    view.backgroundColor = .white
     navigationView.backgroundColor = .white
     navigationController?.navigationBar.backgroundColor = .white
   }

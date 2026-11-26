@@ -7,6 +7,16 @@ import UIKit
 
 @objcMembers
 open class NEBaseContactViewCell: UITableViewCell {
+  override open func setSelected(_ selected: Bool, animated: Bool) {
+    super.setSelected(selected, animated: animated)
+    ne_refreshSelectionBackground()
+  }
+
+  override open func setHighlighted(_ highlighted: Bool, animated: Bool) {
+    super.setHighlighted(highlighted, animated: animated)
+    ne_refreshSelectionBackground()
+  }
+
   public lazy var avatarImage: UIImageView = {
     let avatar = UIImageView()
     avatar.translatesAutoresizingMaskIntoConstraints = false

@@ -110,7 +110,8 @@ open class FunChatMessageRichTextCell: FunChatMessageReplyCell {
       titleLabel.attributedText = m.titleAttributeStr
       titleLabelHeightAnchor?.constant = m.titleTextHeight
       if m.message?.text?.isEmpty == true {
-        titleLabelHeightAnchor?.constant = 26
+        // 只有标题时至少保留单行的视觉高度；多行标题必须用实测高度，不能被固定值截断。
+        titleLabelHeightAnchor?.constant = max(26, m.titleTextHeight)
       }
     }
   }

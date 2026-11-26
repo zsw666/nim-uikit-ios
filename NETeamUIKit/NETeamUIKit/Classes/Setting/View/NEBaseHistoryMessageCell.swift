@@ -9,7 +9,7 @@ import UIKit
 @objcMembers
 open class NEBaseHistoryMessageCell: UITableViewCell {
   public var searchText: String?
-  public var rangeTextColor = UIColor.ne_blueText
+  public var rangeTextColor = UIColor(hexString: "#337EFF")
 
   override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     super.init(style: style, reuseIdentifier: reuseIdentifier)

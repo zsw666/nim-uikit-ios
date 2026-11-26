@@ -16,6 +16,24 @@ open class MessageContentModel: NSObject, MessageModel {
     CGFloat(height) + offset
   }
 
+  /// 当前消息所在内容列的几何；为空时回退全局宽度（非折叠屏/未接线场景）
+  public private(set) var viewport: NEChatViewport?
+
+  public var messageMaxSize: CGSize {
+    CGSize(width: viewport?.maximumTextWidth ?? chat_content_maxW,
+           height: CGFloat.greatestFiniteMagnitude)
+  }
+
+  /// 内容列宽度变化时重算呈现几何：只改尺寸，不动消息、选中态与其它状态
+  open func applyViewport(_ viewport: NEChatViewport) {
+    guard self.viewport?.contentWidth != viewport.contentWidth else { return }
+    self.viewport = viewport
+    recalculateForViewport()
+  }
+
+  /// 子类按 viewport 重算 contentSize/height；基类无几何可算
+  open func recalculateForViewport() {}
+
   public var isReplay: Bool = false
   public var showSelect: Bool = false // 多选按钮是否展示
   public var isSelected: Bool = false // 多选是否选中

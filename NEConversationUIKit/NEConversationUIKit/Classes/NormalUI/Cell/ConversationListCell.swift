@@ -57,5 +57,7 @@ open class ConversationListCell: NEBaseConversationListCell {
         contentView.backgroundColor = NEKitConversationConfig.shared.ui.conversationProperties.itemBackground ?? .white
       }
     }
+    // 行底色（置顶灰底/普通白底）已更新，重新同步选中态，避免选中色被内容底色盖住。
+    ne_refreshSelectionBackground()
   }
 }

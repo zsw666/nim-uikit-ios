@@ -27,7 +27,6 @@ open class ChatMessageReplyCell: ChatMessageTextCell {
 
   override public init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     super.init(style: style, reuseIdentifier: reuseIdentifier)
-    commonUI()
   }
 
   public required init?(coder: NSCoder) {
@@ -90,7 +89,7 @@ open class ChatMessageReplyCell: ChatMessageTextCell {
                                                               font: font,
                                                               color: replyLabel.textColor)
       if let attriText = replyLabel.attributedText {
-        let textSize = attriText.finalSize(font, CGSize(width: chat_text_maxW, height: CGFloat.greatestFiniteMagnitude))
+        let textSize = attriText.finalSize(font, CGSize(width: chatTextMaxWidth, height: CGFloat.greatestFiniteMagnitude))
         model.contentSize.width = max(textSize.width + chat_content_margin * 2, model.contentSize.width)
       }
     }

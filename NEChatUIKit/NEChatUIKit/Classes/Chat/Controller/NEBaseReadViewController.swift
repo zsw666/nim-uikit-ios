@@ -58,7 +58,7 @@ open class NEBaseReadViewController: ChatBaseViewController, UIScrollViewDelegat
       readButton.topAnchor.constraint(equalTo: view.topAnchor, constant: topConstant),
       readButton.leadingAnchor.constraint(equalTo: view.leadingAnchor),
       readButton.heightAnchor.constraint(equalToConstant: 48),
-      readButton.widthAnchor.constraint(equalToConstant: kScreenWidth / 2.0),
+      readButton.widthAnchor.constraint(equalTo: view.widthAnchor, multiplier: 0.5),
     ])
 
     view.addSubview(unreadButton)

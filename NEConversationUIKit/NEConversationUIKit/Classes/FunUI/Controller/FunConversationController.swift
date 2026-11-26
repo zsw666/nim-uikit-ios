@@ -15,9 +15,9 @@ open class FunConversationController: NEBaseConversationController {
     deleteBottonBackgroundColor = .funConversationdeleteActionColor
     cellRegisterDic = [0: FunConversationListCell.self]
     brokenNetworkViewHeight = 48
-    brokenNetworkView.errorIcon.isHidden = false
+    brokenNetworkView.errorIconView.isHidden = false
     brokenNetworkView.backgroundColor = .funConversationNetworkBrokenBackgroundColor
-    brokenNetworkView.content.textColor = .funConversationNetworkBrokenTitleColor
+    brokenNetworkView.contentLabel.textColor = .funConversationNetworkBrokenTitleColor
     emptyView.setEmptyImage(name: "fun_user_empty")
   }
 
@@ -28,8 +28,8 @@ open class FunConversationController: NEBaseConversationController {
   public lazy var searchView: FunSearchView = {
     let view = FunSearchView()
     view.translatesAutoresizingMaskIntoConstraints = false
-    view.searchBotton.setImage(UIImage.ne_imageNamed(name: "funSearch"), for: .normal)
-    view.searchBotton.setTitle(localizable("search"), for: .normal)
+    view.searchButton.setImage(UIImage.ne_imageNamed(name: "funSearch"), for: .normal)
+    view.searchButton.setTitle(localizable("search"), for: .normal)
     return view
   }()
 

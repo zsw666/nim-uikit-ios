@@ -182,6 +182,28 @@ open class NEBaseChatInputView: UIView, ChatRecordViewDelegate,
 
   open func commonUI() {}
 
+  override open func layoutSubviews() {
+    super.layoutSubviews()
+    let size = contentView.bounds.size
+    guard size.width > 0, size.height > 0 else { return }
+    // 表情/更多面板是帧式遗留视图，lazy 初始化时按整窗宽创建；进入详情列后
+    // 必须跟随内容列宽重设，否则表情网格/更多按钮会排到列外。
+    if emojiView.frame.size != size {
+      emojiView.frame = CGRect(origin: .zero, size: size)
+    }
+    if let emoticonView = emojiView.subviews.first as? InputEmoticonContainerView,
+       emoticonView.frame != emojiView.bounds {
+      emoticonView.frame = emojiView.bounds
+    }
+    if chatAddMoreView.frame.size.width != size.width {
+      chatAddMoreView.translatesAutoresizingMaskIntoConstraints = true
+      chatAddMoreView.frame = CGRect(x: 0, y: chatAddMoreView.frame.minY,
+                                     width: size.width, height: size.height)
+      // 间距由面板自身宽度推导，帧变化后必须重新计算，否则 contentSize 与帧不一致。
+      chatAddMoreView.setupConstraints()
+    }
+  }
+
   open func addRecordView() {
     currentType = .audio
     textView.resignFirstResponder()
@@ -288,6 +310,13 @@ open class NEBaseChatInputView: UIView, ChatRecordViewDelegate,
 
   open func textView(_ textView: UITextView, shouldChangeTextIn range: NSRange,
                      replacementText text: String) -> Bool {
+    var range = range
+    if #available(iOS 26, *) {
+      if text.isEmpty, range.location > 0, range.length == 0 {
+        range = NSRange(location: range.location - 1, length: 1)
+      }
+    }
+    
     textView.typingAttributes = [NSAttributedString.Key.foregroundColor: NEKitChatConfig.shared.ui.messageProperties.messageTextColor,
                                  NSAttributedString.Key.font: UIFont.systemFont(ofSize: 16)]
 
@@ -318,7 +347,7 @@ open class NEBaseChatInputView: UIView, ChatRecordViewDelegate,
       return false
     }
 
-    if text.count == 0 {
+    if text.isEmpty {
       let temRange = checkRemoveAtMessage(range: range, attribute: textView.attributedText)
       if let findRange = temRange {
         let mutableAttri = NSMutableAttributedString(attributedString: textView.attributedText)

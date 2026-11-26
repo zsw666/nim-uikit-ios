@@ -7,6 +7,7 @@ import MobileCoreServices
 import NECommonUIKit
 import UIKit
 
+@objc(NEChatCopyableLabel)
 @objcMembers
 open class CopyableLabel: UILabel {
   var copyString: String?

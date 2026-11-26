@@ -15,6 +15,60 @@ public protocol NEBaseConversationControllerDelegate {
 
 @objcMembers
 open class NEBaseConversationController: UIViewController, NIMChatManagerDelegate, UIGestureRecognizerDelegate {
+
+  /// 宿主接管会话打开（例如折叠屏双栏）。返回 true 时跳过默认路由。
+  public var onOpenConversation: ((NIMSession) -> Bool)?
+
+  /// 折叠屏双栏：左列保留在当前会话时的行选中底色（宿主注入，nil 关闭）。
+  public var listSelectionBackgroundColor: UIColor? {
+    didSet {
+      guard oldValue != listSelectionBackgroundColor, isViewLoaded else { return }
+      for cell in tableView.visibleCells {
+        cell.ne_setSelectionBackgroundColor(listSelectionBackgroundColor)
+      }
+      if listSelectionBackgroundColor != nil { restoreAdaptiveSelection() }
+    }
+  }
+
+  private var adaptiveSelectedConversationID: String?
+
+  /// 右列回到空白占位时宿主调用：清掉上一次点过的行，避免高亮过期。
+  public func clearAdaptiveSelection() {
+    adaptiveSelectedConversationID = nil
+    if let selected = tableView.indexPathForSelectedRow {
+      tableView.deselectRow(at: selected, animated: false)
+    }
+    // 程序化选中/表格重载后 indexPathForSelectedRow 可能已失效，
+    // 逐个取消可见 cell 的选中态，确保搜索等一级页面不再残留会话高亮。
+    for cell in tableView.visibleCells {
+      cell.setSelected(false, animated: false)
+      cell.setHighlighted(false, animated: false)
+    }
+  }
+
+  private func restoreAdaptiveSelection() {
+    guard listSelectionBackgroundColor != nil,
+          let selectedID = adaptiveSelectedConversationID else { return }
+    let data = viewModel.conversationListArray ?? []
+    guard let row = data.firstIndex(where: {
+      $0.recentSession?.session?.sessionId == selectedID
+    }) else { return }
+    let indexPath = IndexPath(row: row, section: 0)
+    tableView.layoutIfNeeded()
+    tableView.selectRow(at: indexPath, animated: false, scrollPosition: .none)
+  }
+
+  /// 打开会话后把左列定位到该会话（v10 双栏行为：选中行保持在可视区）。
+  open func selectConversation(conversationId: String, animated: Bool) {
+    adaptiveSelectedConversationID = conversationId
+    let data = viewModel.conversationListArray ?? []
+    guard let row = data.firstIndex(where: {
+      $0.recentSession?.session?.sessionId == conversationId
+    }) else { return }
+    let indexPath = IndexPath(row: row, section: 0)
+    tableView.layoutIfNeeded()
+    tableView.selectRow(at: indexPath, animated: animated, scrollPosition: .middle)
+  }
   var className = "NEBaseConversationController"
   public var deleteBottonBackgroundColor: UIColor = NEConstant.hexRGB(0xA8ABB6)
 
@@ -242,6 +296,8 @@ open class NEBaseConversationController: UIViewController, NIMChatManagerDelegat
     let nav = TabNavigationView(frame: CGRect.zero)
     nav.translatesAutoresizingMaskIntoConstraints = false
     nav.delegate = self
+    // 会话列表顶部导航栏统一使用白色背景，避免显露外壳/导航控制器的灰色底。
+    nav.backgroundColor = .white
 
     nav.brandBtn.addTarget(self, action: #selector(brandBtnClick), for: .touchUpInside)
 
@@ -373,6 +429,8 @@ extension NEBaseConversationController: TabNavigationViewDelegate {
   }
 
   open func searchAction() {
+    // 搜索不是左列的行：清掉过期选中身份；颜色开关仍由宿主统一管理。
+    clearAdaptiveSelection()
     if let searchBlock = NEKitConversationConfig.shared.ui.titleBarRight2Click {
       searchBlock()
       return
@@ -424,6 +482,8 @@ extension NEBaseConversationController: TabNavigationViewDelegate {
   }
 
   open func didClickAddBtn() {
+    // 加号菜单及其页面不是左列的行：先清掉过期选中，菜单打开期间不再残留高亮。
+    clearAdaptiveSelection()
     if let addBlock = NEKitConversationConfig.shared.ui.titleBarRightClick {
       addBlock()
       return
@@ -557,6 +617,12 @@ extension NEBaseConversationController: UITableViewDelegate, UITableViewDataSour
     return cell
   }
 
+  open func tableView(_ tableView: UITableView,
+                      willDisplay cell: UITableViewCell,
+                      forRowAt indexPath: IndexPath) {
+    cell.ne_setSelectionBackgroundColor(listSelectionBackgroundColor)
+  }
+
   open func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
     let conversationModel = viewModel.conversationListArray?[indexPath.row]
 
@@ -567,6 +633,18 @@ extension NEBaseConversationController: UITableViewDelegate, UITableViewDataSour
 
     let sid = conversationModel?.recentSession?.session?.sessionId ?? ""
     let sessionType = conversationModel?.recentSession?.session?.sessionType ?? .P2P
+    if !sid.isEmpty {
+      adaptiveSelectedConversationID = sid
+    }
+    if let onOpenConversation,
+       !sid.isEmpty,
+       onOpenConversation(NIMSession(sid, type: sessionType)) {
+      if listSelectionBackgroundColor == nil {
+        listSelectionBackgroundColor = UIColor(hexString: "#337EFF").withAlphaComponent(0.1)
+      }
+      restoreAdaptiveSelection()
+      return
+    }
     onselectedTableRow(sessionType: sessionType, sessionId: sid, indexPath: indexPath)
   }
 
@@ -798,6 +876,7 @@ extension NEBaseConversationController: ConversationViewModelDelegate {
   open func didUpdateRecentSession(index: Int) {
     let indexPath = IndexPath(row: index, section: 0)
     tableView.reloadRows(at: [indexPath], with: .none)
+    restoreAdaptiveSelection()
   }
 
   open func reloadData() {
@@ -806,6 +885,7 @@ extension NEBaseConversationController: ConversationViewModelDelegate {
 
   open func didRefreshTable() {
     tableView.reloadData()
+    restoreAdaptiveSelection()
   }
 
   open func reloadTableView() {

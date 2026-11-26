@@ -3,6 +3,7 @@
 // Use of this source code is governed by a MIT license that can be
 // found in the LICENSE file.
 
+import NEChatKit
 import NIMSDK
 import UIKit
 
@@ -25,12 +26,6 @@ open class NEChatUIKitClient: NSObject {
     picture.title = chatLocalizable("chat_takePicture")
     picture.type = .takePicture
     moreAction.append(picture)
-
-    let location = NEMoreItemModel()
-    location.image = UIImage.ne_imageNamed(name: "chat_location")
-    location.title = chatLocalizable("chat_location")
-    location.type = .location
-    moreAction.append(location)
 
     let file = NEMoreItemModel()
     file.image = UIImage.ne_imageNamed(name: "chat_file")

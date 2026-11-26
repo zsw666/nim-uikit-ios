@@ -37,10 +37,28 @@ open class MessageTextModel: MessageContentModel {
       }
     }
 
-    let textSize = attributeStr?.finalSize(.systemFont(ofSize: NEKitChatConfig.shared.ui.messageProperties.messageTextSize), CGSize(width: chat_text_maxW, height: CGFloat.greatestFiniteMagnitude)) ?? .zero
-
-    textHeight = textSize.height
-    contentSize = CGSize(width: textSize.width + chat_content_margin * 2, height: textHeight + chat_content_margin * 2)
+    measureTextSize()
     height = contentSize.height + chat_content_margin * 2 + fullNameHeight
+  }
+
+  /// 只算文本尺寸；行高由调用方补齐，viewport 重算时只调整增量
+  private func measureTextSize() {
+    let font = UIFont.systemFont(ofSize: NEKitChatConfig.shared.ui.messageProperties.messageTextSize)
+    let textSize = attributeStr?.finalSize(font, messageMaxSize) ?? .zero
+    // 向上取整，避免小数宽度导致 label 在气泡内多折一行、文字溢出气泡。
+    textHeight = ceil(textSize.height)
+    contentSize = CGSize(width: ceil(textSize.width) + chat_content_margin * 2,
+                         height: textHeight + chat_content_margin * 2)
+  }
+
+  open override func recalculateForViewport() {
+    guard !isRevoked else { return }
+    let previous = contentSize
+    // 回复消息的引用行高度由 getMessageModel 加进 contentSize；
+    // 这里按文本重算时要把这部分固定高度带回来，否则气泡会被压扁。
+    let fixedExtra = max(0, previous.height - (textHeight + chat_content_margin * 2))
+    measureTextSize()
+    contentSize.height += fixedExtra
+    height += contentSize.height - previous.height
   }
 }

@@ -22,7 +22,7 @@ open class FunContactTableViewCell: NEBaseContactTableViewCell {
   override open func commonUI() {
     super.commonUI()
     bottomLine.backgroundColor = .funContactLineBorderColor
-    contentView.removeLayoutConstraint(firstItem: redAngleView, seconedItem: arrow, attribute: .right)
+    contentView.removeLayoutConstraint(firstItem: redAngleView, secondItem: arrow, attribute: .right)
     redAngleView.rightAnchor.constraint(equalTo: contentView.rightAnchor, constant: -10).isActive = true
   }
 

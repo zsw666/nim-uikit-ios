@@ -35,6 +35,9 @@ public extension ChatRouter {
     // p2p
     Router.shared.register(PushP2pChatVCRouter) { param in
       print("param:\(param)")
+      if ChatRouter.presentConversationIfHandled(route: PushP2pChatVCRouter, parameters: param) {
+        return
+      }
       let nav = param["nav"] as? UINavigationController
       guard let session = param["session"] as? NIMSession else {
         return
@@ -60,6 +63,9 @@ public extension ChatRouter {
     // group
     Router.shared.register(PushTeamChatVCRouter) { param in
       print("param:\(param)")
+      if ChatRouter.presentConversationIfHandled(route: PushTeamChatVCRouter, parameters: param) {
+        return
+      }
       let nav = param["nav"] as? UINavigationController
       guard let session = param["session"] as? NIMSession else {
         return

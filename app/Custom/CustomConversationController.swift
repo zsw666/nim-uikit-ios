@@ -168,7 +168,7 @@ open class CustomConversationController: ConversationController, NEBaseConversat
 
     // 自定义占位图文案、背景图片
     emptyView.setEmptyImage(image: UIImage())
-    emptyView.settingContent(content: "")
+    emptyView.setText("")
   }
 
   // 通过继承方式重写次最右侧按钮点击事件, 这种方式会覆盖配置项中的点击事件

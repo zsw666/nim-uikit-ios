@@ -29,14 +29,24 @@ open class MessageTipsModel: MessageContentModel {
 
   func commonInit() {
     setText()
-    let font: UIFont = .systemFont(ofSize: NEKitChatConfig.shared.ui.messageProperties.timeTextSize)
-
-    contentSize = text?.finalSize(font, CGSize(width: chat_content_maxW, height: CGFloat.greatestFiniteMagnitude)) ?? .zero
+    measure()
     height = ceil(contentSize.height)
 
     // time
     if let time = timeContent, !time.isEmpty {
       height += chat_timeCellH
     }
+  }
+
+  private func measure() {
+    let font: UIFont = .systemFont(ofSize: NEKitChatConfig.shared.ui.messageProperties.timeTextSize)
+    let maxWidth = viewport?.maximumBubbleWidth ?? chat_content_maxW
+    contentSize = text?.finalSize(font, CGSize(width: maxWidth, height: CGFloat.greatestFiniteMagnitude)) ?? .zero
+  }
+
+  open override func recalculateForViewport() {
+    let previous = ceil(contentSize.height)
+    measure()
+    height += ceil(contentSize.height) - previous
   }
 }

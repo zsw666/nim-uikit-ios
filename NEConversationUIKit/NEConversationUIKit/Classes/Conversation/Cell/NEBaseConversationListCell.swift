@@ -8,6 +8,16 @@ import UIKit
 
 @objcMembers
 open class NEBaseConversationListCell: UITableViewCell {
+  override open func setSelected(_ selected: Bool, animated: Bool) {
+    super.setSelected(selected, animated: animated)
+    ne_refreshSelectionBackground()
+  }
+
+  override open func setHighlighted(_ highlighted: Bool, animated: Bool) {
+    super.setHighlighted(highlighted, animated: animated)
+    ne_refreshSelectionBackground()
+  }
+
 //  private var viewModel = ConversationViewModel()
   public var topStickInfos = [NIMSession: NIMStickTopSessionInfo]()
   private let repo = ConversationRepo.shared

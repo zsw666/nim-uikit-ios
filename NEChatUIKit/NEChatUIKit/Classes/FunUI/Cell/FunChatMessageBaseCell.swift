@@ -29,8 +29,8 @@ open class FunChatMessageBaseCell: NEBaseChatMessageCell {
     super.baseCommonUI()
     setAvatarImgSize(size: 42)
 
-    contentView.updateLayoutConstraint(firstItem: fullNameLabel, seconedItem: avatarImageLeft, attribute: .left, constant: 8 + funMargin)
-    contentView.updateLayoutConstraint(firstItem: fullNameLabel, seconedItem: avatarImageLeft, attribute: .top, constant: -4)
+    contentView.updateLayoutConstraint(firstItem: fullNameLabel, secondItem: avatarImageLeft, attribute: .left, constant: 8 + funMargin)
+    contentView.updateLayoutConstraint(firstItem: fullNameLabel, secondItem: avatarImageLeft, attribute: .top, constant: -4)
   }
 
   override open func initSubviewsLayout() {

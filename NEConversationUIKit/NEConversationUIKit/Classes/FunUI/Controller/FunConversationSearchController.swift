@@ -87,7 +87,7 @@ open class FunConversationSearchController: NEBaseConversationSearchController {
       .dequeueReusableHeaderFooterView(
         withIdentifier: "\(NSStringFromClass(SearchSessionBaseView.self))"
       ) as! FunSearchSessionHeaderView
-    sectionView.title.textColor = .funConversationSearchHeaderViewTitleColor
+    sectionView.titleLabel.textColor = .funConversationSearchHeaderViewTitleColor
     sectionView.bottomLine.backgroundColor = .funConversationLineBorderColor
     sectionView.setUpTitle(title: headTitleArr[section])
     return sectionView

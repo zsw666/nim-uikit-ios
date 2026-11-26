@@ -23,6 +23,9 @@ open class EmojiPageView: UIView {
   open weak var dataSource: EmojiPageViewDataSource?
   open weak var pageViewDelegate: EmojiPageViewDelegate?
   private var currentPage: NSInteger = 0
+
+  /// 当前页索引：宽度变化重建网格时用于判断是否越界。
+  open var currentPageIndex: Int { currentPage }
   private var pages = [AnyObject]()
   private let className = "EmojiPageView"
 
@@ -93,24 +96,34 @@ open class EmojiPageView: UIView {
   }
 
   func calculatePageNumbers() {
-    var numberOfPages = 0
+    // 重建期间屏蔽滚动回调，避免 contentSize/offset 调整触发 loadPages，
+    // 与 setupInit 重复创建同一页视图。
+    scrollView.delegate = nil
     for obj in pages {
       if obj.isKind(of: UIView.self) {
         obj.removeFromSuperview()
       }
     }
-    numberOfPages = dataSource?.numberOfPages?(pageView: self) ?? 0
+    // 重建前必须清空旧页槽：否则每次 reload 都会在真实页之后追加一批
+    // 空占位页，滚动到这些“幽灵页”时表情区域整页空白。
+    pages.removeAll()
+    let numberOfPages = dataSource?.numberOfPages?(pageView: self) ?? 0
+    // 列宽变化可能让总页数变少；当前页越界时回到最后一页，避免滚动到内容之外。
+    if currentPage >= numberOfPages {
+      currentPage = max(0, numberOfPages - 1)
+    }
 
     for _ in 0 ..< numberOfPages {
       pages.append(NSNull())
     }
-    scrollView.delegate = nil
     let size = bounds.size
     scrollView.contentSize = CGSize(
       width: size.width * CGFloat(numberOfPages),
       height: size.height
     )
-    scrollView.delegate = nil
+    // 重建完成后恢复代理，保证用户滑动时能更新 currentPage 并触发
+    // loadPages 的按需加载/回收。
+    scrollView.delegate = self
   }
 
   func pageInBound(value: NSInteger, min: NSInteger, max: NSInteger) -> NSInteger {
@@ -250,6 +263,7 @@ open class EmojiPageView: UIView {
 extension EmojiPageView: UIScrollViewDelegate {
   public func scrollViewDidScroll(_ scrollView: UIScrollView) {
     let width = scrollView.bounds.size.width
+    guard width > 0 else { return }
     let offsetX = scrollView.contentOffset.x
     let page = Int(abs(offsetX / width))
     if page >= 0, page < pages.count {

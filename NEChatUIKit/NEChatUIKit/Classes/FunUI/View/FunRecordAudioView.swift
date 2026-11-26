@@ -110,8 +110,6 @@ open class FunRecordAudioView: UIView {
     return label
   }()
 
-  private var progressWidthIncreaseFactor: CGFloat = 0
-
   private var progressWidthConstraint: NSLayoutConstraint?
 
   override init(frame: CGRect) {
@@ -124,17 +122,19 @@ open class FunRecordAudioView: UIView {
   }
 
   open func setupUI() {
-    let totalWidth = UIScreen.main.bounds.width - maxRecordProgressMargin * 2 - minRecordProgressWidth
-    let delta = CGFloat(maxDuration - lastTimeDuration)
-    progressWidthIncreaseFactor = totalWidth / delta
-
     backgroundColor = UIColor.funRecordAudioViewBg.withAlphaComponent(0.7)
     addSubview(recordGestureArea)
+    // 录音浮层覆盖整个窗口：手势区按浮层自身宽度缩放，并给上方进度条留出空间。
+    let gestureHeight = recordGestureArea.heightAnchor.constraint(
+      equalTo: widthAnchor, multiplier: 128.0 / 375.0
+    )
+    gestureHeight.priority = .defaultHigh
     NSLayoutConstraint.activate([
       recordGestureArea.leftAnchor.constraint(equalTo: leftAnchor),
       recordGestureArea.rightAnchor.constraint(equalTo: rightAnchor),
       recordGestureArea.bottomAnchor.constraint(equalTo: bottomAnchor),
-      recordGestureArea.heightAnchor.constraint(equalToConstant: FunRecordAudioView.getGestureHeight()),
+      gestureHeight,
+      recordGestureArea.heightAnchor.constraint(lessThanOrEqualTo: heightAnchor, multiplier: 0.4),
     ])
 
     addSubview(recordCloseImage)
@@ -191,32 +191,21 @@ open class FunRecordAudioView: UIView {
     ])
 
     weak var weakSelf = self
-    let finalWidth = UIScreen.main.bounds.width - maxRecordProgressMargin * 2
     let animDuration = TimeInterval(maxDuration - lastTimeDuration)
-//    DispatchQueue.main.async {
-//      weakSelf?.progressWidthConstraint?.constant = finalWidth
-//      UIView.animate(withDuration: animDuration) {
-//        weakSelf?.layoutSubviews()
-//      }
-//    }
-
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: DispatchWorkItem(block: {
-      weakSelf?.progressWidthConstraint?.constant = finalWidth
+      guard let view = weakSelf, view.superview != nil else { return }
+      view.layoutIfNeeded()
+      view.progressWidthConstraint?.isActive = false
+      view.progressWidthConstraint = view.recordProgressView.widthAnchor.constraint(
+        equalTo: view.widthAnchor, constant: -view.maxRecordProgressMargin * 2
+      )
+      view.progressWidthConstraint?.isActive = true
       UIView.animate(withDuration: animDuration) {
-        weakSelf?.layoutIfNeeded()
+        view.layoutIfNeeded()
       }
     }))
 
-//        UIView.animate(withDuration: TimeInterval(maxDuration - lastTimeDuration), delay: 0, options: [.curveLinear]) {
-//            weakSelf?.progressWidthConstraint?.constant = finalWidth
-//        }
-
     timer = Timer.scheduledTimer(timeInterval: 1, target: self, selector: #selector(timeCountIncrease), userInfo: nil, repeats: true)
-  }
-
-  static func getGestureHeight() -> CGFloat {
-    let windowWidth = UIScreen.main.bounds.width
-    return windowWidth / 375.0 * 128.0
   }
 
   open func changeToCancelStyle() {

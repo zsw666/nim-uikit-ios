@@ -26,6 +26,12 @@ open class NEBaseValidationMessageViewController: NEBaseContactViewController {
     NotificationCenter.default.addObserver(self, selector: #selector(appEnterBackground), name: UIApplication.didEnterBackgroundNotification, object: nil)
   }
 
+  override open func viewWillDisappear(_ animated: Bool) {
+    super.viewWillDisappear(animated)
+    // 展开态双栏切分区/右列换栈不会调用 backToPrevious；离开页面即视为已读。
+    viewModel.clearNotiUnreadCount()
+  }
+
   // 返回上一级页面
   override open func backToPrevious() {
     super.backToPrevious()
@@ -79,7 +85,7 @@ open class NEBaseValidationMessageViewController: NEBaseContactViewController {
       tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
     ])
 
-    emptyView.settingContent(content: localizable("no_validation_message"))
+    emptyView.setText(localizable("no_validation_message"))
     view.addSubview(emptyView)
     NSLayoutConstraint.activate([
       emptyView.topAnchor.constraint(equalTo: tableView.topAnchor, constant: 100),

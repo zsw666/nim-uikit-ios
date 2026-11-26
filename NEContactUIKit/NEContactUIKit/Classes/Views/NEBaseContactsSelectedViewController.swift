@@ -53,6 +53,8 @@ open class NEBaseContactsSelectedViewController: NEBaseContactViewController, UI
     let table = UITableView(frame: .zero, style: .plain)
     table.backgroundColor = .clear
     table.sectionIndexColor = .ne_greyText
+    table.sectionIndexBackgroundColor = .white
+    table.sectionIndexTrackingBackgroundColor = .white
     table.delegate = self
     table.dataSource = self
     table.translatesAutoresizingMaskIntoConstraints = false
@@ -66,6 +68,7 @@ open class NEBaseContactsSelectedViewController: NEBaseContactViewController, UI
   }()
 
   var tableViewTopAnchor: NSLayoutConstraint?
+  private var tableViewRightAnchor: NSLayoutConstraint?
 
   init(filterUsers: Set<String>? = nil) {
     super.init(nibName: nil, bundle: nil)
@@ -79,8 +82,9 @@ open class NEBaseContactsSelectedViewController: NEBaseContactViewController, UI
   override open func viewDidLoad() {
     super.viewDidLoad()
     title = localizable("select")
+    view.backgroundColor = .white
     navigationView.navTitle.text = title
-    emptyView.settingContent(content: localizable("no_friend"))
+    emptyView.setText(localizable("no_friend"))
     setupUI()
     setupNavRightItem()
 
@@ -116,9 +120,10 @@ open class NEBaseContactsSelectedViewController: NEBaseContactViewController, UI
     view.addSubview(tableView)
 
     tableViewTopAnchor = tableView.topAnchor.constraint(equalTo: view.topAnchor, constant: topConstant)
+    tableViewRightAnchor = tableView.rightAnchor.constraint(equalTo: view.rightAnchor)
     NSLayoutConstraint.activate([
       tableView.leftAnchor.constraint(equalTo: view.leftAnchor),
-      tableView.rightAnchor.constraint(equalTo: view.rightAnchor),
+      tableViewRightAnchor!,
       tableView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
       tableViewTopAnchor!,
     ])
@@ -144,6 +149,28 @@ open class NEBaseContactsSelectedViewController: NEBaseContactViewController, UI
       emptyView.leftAnchor.constraint(equalTo: tableView.leftAnchor),
       emptyView.rightAnchor.constraint(equalTo: tableView.rightAnchor),
     ])
+  }
+
+  override open func viewSafeAreaInsetsDidChange() {
+    super.viewSafeAreaInsetsDidChange()
+    // 自适应外壳的尾部 84pt 状态区已由 rail 接管，页面不再继承，
+    // 否则系统 section index 会被 safeArea.right 整体向左推，形成大间隙。
+    let right = view.safeAreaInsets.right
+    if right > 0.5 {
+      additionalSafeAreaInsets.right = -right
+    }
+  }
+
+  override open func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    // 折叠单栏时 rail 覆盖在内容列右侧，把表格和字母索引一起让开，避免索引条被挡住。
+    // 选择页在折叠态是整页 push，rail 不参与分栏，索引直接贴页面右边缘。
+    tableViewRightAnchor?.constant = 0
+  }
+
+  private var isAdaptiveHost: Bool {
+    guard let root = view.window?.rootViewController else { return false }
+    return String(describing: type(of: root)).contains("NEAdaptiveShell")
   }
 
   open func setupNavRightItem() {
@@ -345,5 +372,6 @@ open class NEBaseContactsSelectedViewController: NEBaseContactViewController, UI
     } else {
       sureBtn.setTitle(localizable("alert_sure"), for: .normal)
     }
+    navigationView.notifyActionsChanged()
   }
 }

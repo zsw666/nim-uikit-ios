@@ -671,14 +671,14 @@ open class NEBaseChatMessageCell: NEChatBaseCell {
 
   func sizeWidthFromString(_ text: NSAttributedString, _ font: UIFont) -> Double {
     // 根据内容计算size
-    let maxSize = CGSize(width: chat_content_maxW, height: CGFloat.greatestFiniteMagnitude)
+    let maxSize = CGSize(width: chatBubbleMaxWidth, height: CGFloat.greatestFiniteMagnitude)
     let labelSize = text.boundingRect(with: maxSize, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
     return ceil(labelSize.width) + chat_content_margin * 2
   }
 
   func sizeHeightFromString(_ text: NSAttributedString, _ font: UIFont) -> Double {
     // 根据内容计算size
-    let maxSize = CGSize(width: chat_content_maxW, height: CGFloat.greatestFiniteMagnitude)
+    let maxSize = CGSize(width: chatBubbleMaxWidth, height: CGFloat.greatestFiniteMagnitude)
     let labelSize = text.boundingRect(with: maxSize, options: [.usesLineFragmentOrigin, .usesFontLeading], context: nil)
 
     return ceil(labelSize.height) + chat_content_margin * 2

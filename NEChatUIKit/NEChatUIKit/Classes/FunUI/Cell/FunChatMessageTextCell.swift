@@ -45,7 +45,7 @@ open class FunChatMessageTextCell: FunChatMessageBaseCell {
       contentLabelLeft.topAnchor.constraint(equalTo: bubbleImageLeft.topAnchor, constant: chat_content_margin),
       contentLabelLeft.bottomAnchor.constraint(equalTo: bubbleImageLeft.bottomAnchor, constant: -chat_content_margin),
     ])
-    contentView.updateLayoutConstraint(firstItem: pinLabelLeft, seconedItem: bubbleImageLeft, attribute: .left, constant: 14 + funMargin)
+    contentView.updateLayoutConstraint(firstItem: pinLabelLeft, secondItem: bubbleImageLeft, attribute: .left, constant: 14 + funMargin)
 
     bubbleImageRight.addSubview(contentLabelRight)
     NSLayoutConstraint.activate([
@@ -54,7 +54,7 @@ open class FunChatMessageTextCell: FunChatMessageBaseCell {
       contentLabelRight.topAnchor.constraint(equalTo: bubbleImageRight.topAnchor, constant: chat_content_margin),
       contentLabelRight.bottomAnchor.constraint(equalTo: bubbleImageRight.bottomAnchor, constant: -chat_content_margin),
     ])
-    contentView.updateLayoutConstraint(firstItem: pinLabelRight, seconedItem: bubbleImageRight, attribute: .right, constant: -funMargin)
+    contentView.updateLayoutConstraint(firstItem: pinLabelRight, secondItem: bubbleImageRight, attribute: .right, constant: -funMargin)
   }
 
   override open func showLeftOrRight(showRight: Bool) {
@@ -71,6 +71,6 @@ open class FunChatMessageTextCell: FunChatMessageBaseCell {
     if let m = model as? MessageTextModel {
       contentLabel.attributedText = m.attributeStr
     }
-    bubbleW?.constant += funMargin
+    bubbleW?.constant += funMargin * 2
   }
 }

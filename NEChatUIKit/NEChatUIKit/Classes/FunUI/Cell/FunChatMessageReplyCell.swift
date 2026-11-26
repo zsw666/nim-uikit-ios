@@ -49,7 +49,6 @@ open class FunChatMessageReplyCell: FunChatMessageTextCell {
 
   override public init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
     super.init(style: style, reuseIdentifier: reuseIdentifier)
-    commonUI()
     addReplyGesture()
   }
 
@@ -69,10 +68,10 @@ open class FunChatMessageReplyCell: FunChatMessageTextCell {
       replyTextViewLeft.topAnchor.constraint(equalTo: bubbleImageLeft.bottomAnchor, constant: chat_content_margin),
       replyTextViewLeft.leftAnchor.constraint(equalTo: bubbleImageLeft.leftAnchor, constant: funMargin),
       replyTextViewLeft.heightAnchor.constraint(equalToConstant: 44),
-      replyTextViewLeft.widthAnchor.constraint(lessThanOrEqualToConstant: chat_content_maxW - funMargin),
+      replyTextViewLeft.widthAnchor.constraint(lessThanOrEqualToConstant: chatBubbleMaxWidth - funMargin),
     ])
 
-    contentView.updateLayoutConstraint(firstItem: pinLabelLeft, seconedItem: bubbleImageLeft, attribute: .left, constant: 14 + funMargin)
+    contentView.updateLayoutConstraint(firstItem: pinLabelLeft, secondItem: bubbleImageLeft, attribute: .left, constant: 14 + funMargin)
     pinLabelLeftTopAnchor?.isActive = false
     funPinLabelLeftTopAnchor = pinLabelLeft.topAnchor.constraint(equalTo: replyTextViewLeft.bottomAnchor, constant: 4)
     funPinLabelLeftTopAnchor?.isActive = true
@@ -92,10 +91,10 @@ open class FunChatMessageReplyCell: FunChatMessageTextCell {
       replyTextViewRight.topAnchor.constraint(equalTo: bubbleImageRight.bottomAnchor, constant: chat_content_margin),
       replyTextViewRight.rightAnchor.constraint(equalTo: bubbleImageRight.rightAnchor, constant: -funMargin),
       replyTextViewRight.heightAnchor.constraint(equalToConstant: 44),
-      replyTextViewRight.widthAnchor.constraint(lessThanOrEqualToConstant: chat_content_maxW - funMargin),
+      replyTextViewRight.widthAnchor.constraint(lessThanOrEqualToConstant: chatBubbleMaxWidth - funMargin),
     ])
 
-    contentView.updateLayoutConstraint(firstItem: pinLabelRight, seconedItem: bubbleImageRight, attribute: .right, constant: -funMargin)
+    contentView.updateLayoutConstraint(firstItem: pinLabelRight, secondItem: bubbleImageRight, attribute: .right, constant: -funMargin)
     pinLabelRightTopAnchor?.isActive = false
     funPinLabelRightTopAnchor = pinLabelRight.topAnchor.constraint(equalTo: replyTextViewRight.bottomAnchor, constant: 4)
     funPinLabelRightTopAnchor?.isActive = true

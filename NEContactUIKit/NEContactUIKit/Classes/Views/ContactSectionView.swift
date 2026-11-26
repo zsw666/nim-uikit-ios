@@ -20,9 +20,10 @@ open class ContactSectionView: UITableViewHeaderFooterView {
   }
 
   func commonUI() {
-    contentView.backgroundColor = .white
+    backgroundColor = .clear
+    contentView.backgroundColor = .clear
     titleLabel.translatesAutoresizingMaskIntoConstraints = false
-    titleLabel.backgroundColor = .white
+    titleLabel.backgroundColor = .clear
     titleLabel.textColor = NEKitContactConfig.shared.ui.contactProperties.indexTitleColor ?? UIColor.ne_emptyTitleColor
     titleLabel.font = UIFont.systemFont(ofSize: 14.0)
     contentView.addSubview(titleLabel)

@@ -24,7 +24,7 @@ open class FunSystemNotificationCell: NEBaseSystemNotificationCell {
   override open func setupUI() {
     super.setupUI()
 
-    contentView.updateLayoutConstraint(firstItem: line, seconedItem: contentView, attribute: .right, constant: 0)
+    contentView.updateLayoutConstraint(firstItem: line, secondItem: contentView, attribute: .right, constant: 0)
     line.backgroundColor = .funContactLineBorderColor
     agreeBtn.backgroundColor = .funContactThemeColor
     agreeBtn.setTitleColor(.white, for: .normal)

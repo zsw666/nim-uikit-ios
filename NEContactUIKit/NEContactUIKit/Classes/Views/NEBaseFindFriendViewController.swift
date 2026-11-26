@@ -17,7 +17,7 @@ open class NEBaseFindFriendViewController: NEBaseContactViewController, UITextFi
     super.viewDidLoad()
     title = localizable("add_friend")
     navigationView.navTitle.text = title
-    emptyView.settingContent(content: localizable("user_not_exist"))
+    emptyView.setText(localizable("user_not_exist"))
     setupUI()
 
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.52, execute: DispatchWorkItem(block: { [weak self] in

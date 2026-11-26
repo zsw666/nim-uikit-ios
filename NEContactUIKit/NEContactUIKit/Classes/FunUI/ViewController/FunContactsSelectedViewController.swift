@@ -11,7 +11,7 @@ open class FunContactsSelectedViewController: NEBaseContactsSelectedViewControll
   override init(filterUsers: Set<String>? = nil) {
     super.init(filterUsers: filterUsers)
     customCells = [ContactCellType.ContactPerson.rawValue: FunContactSelectedCell.self]
-    view.backgroundColor = .funContactBackgroundColor
+    view.backgroundColor = .white
   }
 
   public required init?(coder: NSCoder) {

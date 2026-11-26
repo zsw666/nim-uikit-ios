@@ -114,7 +114,7 @@ open class NEBaseUserSettingViewController: ChatBaseViewController, UserSettingV
     NSLayoutConstraint.activate([
       cornerBack.bottomAnchor.constraint(equalTo: header.bottomAnchor, constant: -12),
       cornerBack.leftAnchor.constraint(equalTo: header.leftAnchor, constant: 20),
-      cornerBack.widthAnchor.constraint(equalToConstant: kScreenWidth - 40),
+      cornerBack.rightAnchor.constraint(equalTo: header.rightAnchor, constant: -20),
       cornerBack.heightAnchor.constraint(equalToConstant: 86.0),
     ])
 

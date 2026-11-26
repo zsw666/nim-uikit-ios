@@ -15,6 +15,9 @@ open class InputEmoticonContainerView: UIView {
   private let classTag = "InputEmoticonContainerView"
   public weak var delegate: InputEmoticonContainerViewDelegate?
 
+  /// 上一次网格布局宽度：列宽变化（折叠/展开）时按新宽度重建表情页。
+  private var lastLayoutWidth: CGFloat = 0
+
   private var _totalCatalogData: [NIMInputEmoticonCatalog]?
   private var totalCatalogData: [NIMInputEmoticonCatalog]? {
     set {
@@ -51,6 +54,8 @@ open class InputEmoticonContainerView: UIView {
   }
 
   func setUpSubViews() {
+    // 超出列宽的表情/删除键必须被裁掉，不能画到相邻列上。
+    clipsToBounds = true
     addSubview(emoticonPageView)
     addSubview(tabView)
 
@@ -67,6 +72,21 @@ open class InputEmoticonContainerView: UIView {
       tabView.leftAnchor.constraint(equalTo: leftAnchor),
       tabView.heightAnchor.constraint(equalToConstant: 35),
     ])
+  }
+
+  override open func layoutSubviews() {
+    super.layoutSubviews()
+    guard bounds.width > 0, abs(bounds.width - lastLayoutWidth) > 0.5 else { return }
+    lastLayoutWidth = bounds.width
+    guard let catalog = totalCatalogData?.first else { return }
+    catalog.layout = NIMInputEmoticonLayout(width: bounds.width)
+    catalog.pagesCount = numberOfPagesWithEmoticon(emoticonCatalog: catalog)
+    if emoticonPageView.currentPageIndex >= sumPages() {
+      emoticonPageView.scrollToPage(page: 0)
+    } else {
+      emoticonPageView.reloadData()
+      emoticonPageView.setNeedsLayout()
+    }
   }
 
   func loadEmojiData() {

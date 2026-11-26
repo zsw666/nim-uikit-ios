@@ -26,6 +26,10 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
   public var titleContent = ""
 
   public var viewmodel: ChatViewModel
+
+  /// 当前聊天页内容列的几何（宽度变化时重算消息尺寸）
+  public private(set) var chatViewport: NEChatViewport?
+  private var viewportContentWidth: CGFloat = 0
   let interactionController = UIDocumentInteractionController()
   private lazy var manager = CLLocationManager()
   private var playingCell: ChatAudioCellProtocol?
@@ -43,6 +47,84 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
 
   var replyView = ReplyView()
   public var operationView: MessageOperationView?
+
+  // MARK: - Viewport
+
+  override open func viewDidLayoutSubviews() {
+    super.viewDidLayoutSubviews()
+    adjustBodyTopForEmbeddedNavigation()
+    updateChatViewport()
+    performInitialScrollToLatestIfNeeded()
+  }
+
+  /// 外壳列内首次展示时 appearance 回调可能不完整，这里保证进入会话停在最新消息。
+  private func performInitialScrollToLatestIfNeeded() {
+    guard !didPerformInitialScroll else { return }
+    let rows = tableView.numberOfRows(inSection: 0)
+    guard rows > 1, tableView.window != nil else { return }
+    // 只在仍停在初始顶部时补一次「进入即最新」；用户已经上滑阅读历史后
+    // 的布局（包括折叠）不能再把位置拉回最新消息。
+    let topOffset = -tableView.adjustedContentInset.top
+    guard tableView.contentOffset.y <= topOffset + 1 else {
+      didPerformInitialScroll = true
+      return
+    }
+    didPerformInitialScroll = true
+    tableView.scrollToRow(at: IndexPath(row: rows - 1, section: 0), at: .bottom, animated: false)
+  }
+
+  /// 外壳详情列内没有系统导航栏，自绘 navigationView 浮在内容之上；
+  /// 列内状态区高度为 0 时 bodyTopView 会从 0 开始，被标题压住，这里按导航栏底边校正一次。
+  private func adjustBodyTopForEmbeddedNavigation() {
+    guard navigationController?.isNavigationBarHidden == true,
+          navigationView.superview != nil else { return }
+    let navBottom = navigationView.frame.maxY
+    guard navBottom > 0, bodyTopView.frame.minY + 0.5 < navBottom else { return }
+    bodyTopViewTopAnchor?.constant += navBottom - bodyTopView.frame.minY
+  }
+
+  /// 详情列宽度变化时重算全部消息的呈现几何；不重载历史、不改已读。
+  /// 与 v10 一致：优先保持可见锚点行在屏幕上的位置，贴底时保持贴底。
+  open func updateChatViewport() {
+    let width = tableView.bounds.width
+    guard width > 0, width.isFinite, chatViewport?.contentWidth != width,
+          abs(width - viewportContentWidth) > 0.5 else { return }
+    viewportContentWidth = width
+    let visible = tableView.indexPathsForVisibleRows?.sorted().first
+    let anchor = visible.flatMap { $0.row < viewmodel.messages.count ? viewmodel.messages[$0.row] : nil }
+    let displacement = visible.map { tableView.rectForRow(at: $0).minY - tableView.contentOffset.y } ?? 0
+    let bottom = tableView.contentOffset.y + tableView.bounds.height >=
+      tableView.contentSize.height + tableView.adjustedContentInset.bottom - 2
+    // 普通 iPhone 的聊天页宽度等于窗口宽度，沿用 v9 的 136 气泡边距；
+    // 自适应列内宽度小于窗口宽度，使用 v10 的 156 边距。
+    let legacyLayout = abs(width - kScreenWidth) < 0.5
+    let viewport = NEChatViewport(contentWidth: width, legacyLayout: legacyLayout)
+    chatViewport = viewport
+    for case let model as MessageContentModel in viewmodel.messages {
+      model.applyViewport(viewport)
+    }
+    operationView?.removeFromSuperview()
+    UIView.performWithoutAnimation {
+      tableView.reloadData()
+      tableView.layoutIfNeeded()
+      if bottom {
+        tableView.contentOffset.y = max(
+          -tableView.adjustedContentInset.top,
+          tableView.contentSize.height - tableView.bounds.height + tableView.adjustedContentInset.bottom
+        )
+      } else if let anchor,
+                let row = viewmodel.messages.firstIndex(where: {
+                  ($0 as AnyObject) === (anchor as AnyObject)
+                }) {
+        let y = tableView.rectForRow(at: IndexPath(row: row, section: 0)).minY - displacement
+        tableView.contentOffset.y = max(
+          -tableView.adjustedContentInset.top,
+          min(y, max(-tableView.adjustedContentInset.top,
+                     tableView.contentSize.height - tableView.bounds.height + tableView.adjustedContentInset.bottom))
+        )
+      }
+    }
+  }
 
   public var normalOffset: CGFloat = 0
   public var bottomExanpndHeight: CGFloat = 204 // 底部展开高度
@@ -71,6 +153,9 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
   public var currentKeyboardHeight: CGFloat = 0
 
   public var bodyTopViewHeightAnchor: NSLayoutConstraint?
+  /// bodyTopView 顶部约束；列内展示时按自绘导航栏高度兜底，避免标题压住首条消息
+  public var bodyTopViewTopAnchor: NSLayoutConstraint?
+  private var didPerformInitialScroll = false
   public var bodyBottomViewHeightAnchor: NSLayoutConstraint?
   public var contentViewTopAnchor: NSLayoutConstraint?
   public var bottomViewTopAnchor: NSLayoutConstraint?
@@ -170,8 +255,12 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
     }
     bodyTopViewHeightAnchor = bodyTopView.heightAnchor.constraint(equalToConstant: bodyTopViewHeight)
     bodyTopViewHeightAnchor?.isActive = true
+    bodyTopViewTopAnchor = bodyTopView.topAnchor.constraint(
+      equalTo: view.topAnchor,
+      constant: bodyTopViewTopConstant
+    )
+    bodyTopViewTopAnchor?.isActive = true
     NSLayoutConstraint.activate([
-      bodyTopView.topAnchor.constraint(equalTo: view.topAnchor, constant: bodyTopViewTopConstant),
       bodyTopView.leftAnchor.constraint(equalTo: view.leftAnchor),
       bodyTopView.rightAnchor.constraint(equalTo: view.rightAnchor),
     ])
@@ -320,7 +409,10 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
       var frameX = 0.0
       if let msg = model?.message,
          msg.isOutgoingMsg {
-        frameX = kScreenWidth - w
+        // 展开态聊天页只占详情列，不能用整窗宽定位；否则自己发送消息的
+        // 操作菜单会落到列外/rail 下面，表现为“长按没反应”。
+        let containerWidth = view.bounds.width > 0 ? view.bounds.width : kScreenWidth
+        frameX = max(8, containerWidth - w - 8)
       }
       var frame = CGRect(x: frameX, y: operationY, width: w, height: h)
       if frame.origin.y + h < tableView.frame.origin.y {
@@ -735,7 +827,12 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
       animationDuration = keyboardAnimationDuration
     }
 
-    layoutInputViewWithAnimation(offset: keyboardRect.size.height, animationDuration)
+    // 键盘矩形是屏幕坐标；只按“与本视图的实际重叠高度”抬升输入区，
+    // 避免浮窗键盘/外接屏/折叠后坐标系变化时把输入区顶得过高。
+    let keyboardInWindow = view.window?.convert(keyboardRect, from: nil) ?? keyboardRect
+    let keyboardInView = view.convert(keyboardInWindow, from: view.window)
+    let overlap = max(0, view.bounds.maxY - keyboardInView.minY)
+    layoutInputViewWithAnimation(offset: overlap, animationDuration)
     weak var weakSelf = self
     UIView.animate(withDuration: 0.25, animations: {
       weakSelf?.view.layoutIfNeeded()
@@ -1357,7 +1454,7 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
   // MARK: UIDocumentInteractionControllerDelegate
 
   open func documentInteractionControllerViewControllerForPreview(_ controller: UIDocumentInteractionController) -> UIViewController {
-    self
+    documentPreviewPresenter
   }
 
   open func documentPickerWasCancelled(_ controller: UIDocumentPickerViewController) {
@@ -1986,8 +2083,7 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
     forwardAlert.context = ChatMessageHelper.getSessionName(session: viewmodel.session)
     forwardAlert.sureBlock = sureBlock
 
-    addChild(forwardAlert)
-    view.addSubview(forwardAlert.view)
+    forwardAlert.attach(to: self)
 
     DispatchQueue.main.asyncAfter(deadline: .now() + 0.3, execute: DispatchWorkItem(block: {
       UIApplication.shared.keyWindow?.endEditing(true)
@@ -2186,6 +2282,12 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
                       cellForRowAt indexPath: IndexPath) -> UITableViewCell {
     guard indexPath.row < viewmodel.messages.count else { return NEBaseChatMessageCell() }
     let model = viewmodel.messages[indexPath.row]
+    // 消息可能早于 viewport 建立（首次加载、翻历史、新消息），在真正测量/配置
+    // 前补一次几何下发，避免长文本按整窗宽计算而超出详情列。
+    if let contentModel = model as? MessageContentModel,
+       let viewport = chatViewport {
+      contentModel.applyViewport(viewport)
+    }
     var reuseId = ""
     if model.replyedModel?.isReplay == true,
        model.isRevoked == false {
@@ -2225,6 +2327,10 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
     }
 
     let cell = tableView.dequeueReusableCell(withIdentifier: reuseId, for: indexPath)
+    if let viewportCell = cell as? NEChatViewportAware {
+      viewportCell.chatViewport = chatViewport
+      viewportCell.viewportDidChange()
+    }
     if let c = cell as? NEBaseChatMessageTipCell {
       if let m = model as? MessageTipsModel {
         m.setText()
@@ -2297,6 +2403,10 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
                       heightForRowAt indexPath: IndexPath) -> CGFloat {
     guard indexPath.row < viewmodel.messages.count else { return 0 }
     let model = viewmodel.messages[indexPath.row]
+    if let contentModel = model as? MessageContentModel,
+       let viewport = chatViewport {
+      contentModel.applyViewport(viewport)
+    }
     if let m = model as? MessageTipsModel {
       m.commonInit()
     }
@@ -2411,7 +2521,7 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
             url: imageUrl
           )
           showController.modalPresentationStyle = .overFullScreen
-          present(showController, animated: false, completion: nil)
+          presentDuoPreview(showController, animated: false, completion: nil)
         }
       }
     } else if model?.type == .video,
@@ -2425,7 +2535,7 @@ open class ChatViewController: ChatBaseViewController, UINavigationControllerDel
         videoPlayer.videoUrl = url
         videoPlayer.totalTime = object.duration
         print("video url : ", videoPlayer.videoUrl as Any)
-        present(videoPlayer, animated: true, completion: nil)
+        presentDuoPreview(videoPlayer, animated: true, completion: nil)
       } else if let urlString = object.url, let path = object.path,
                 let videoModel = model as? MessageVideoModel {
         print("fetch message attachment")

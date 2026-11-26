@@ -17,8 +17,8 @@ open class FunTeamTableViewCell: NEBaseTeamTableViewCell {
   override func commonUI() {
     super.commonUI()
     avatarImage.layer.cornerRadius = 4
-    avatarImage.updateLayoutConstraint(firstItem: avatarImage, seconedItem: nil, attribute: .width, constant: 40)
-    avatarImage.updateLayoutConstraint(firstItem: avatarImage, seconedItem: nil, attribute: .height, constant: 40)
+    avatarImage.updateLayoutConstraint(firstItem: avatarImage, secondItem: nil, attribute: .width, constant: 40)
+    avatarImage.updateLayoutConstraint(firstItem: avatarImage, secondItem: nil, attribute: .height, constant: 40)
 
     titleLabel.textColor = .ne_darkText
 

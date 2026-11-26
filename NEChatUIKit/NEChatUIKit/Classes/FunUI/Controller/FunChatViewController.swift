@@ -28,9 +28,9 @@ open class FunChatViewController: ChatViewController, FunChatInputViewDelegate, 
     super.viewDidLoad()
     view.backgroundColor = .funChatBackgroundColor // 换肤颜色提取
     view.bringSubviewToFront(chatInputView)
-    brokenNetworkView.errorIcon.isHidden = false
+    brokenNetworkView.errorIconView.isHidden = false
     brokenNetworkView.backgroundColor = .funChatNetworkBrokenBackgroundColor
-    brokenNetworkView.content.textColor = .funChatNetworkBrokenTitleColor
+    brokenNetworkView.contentLabel.textColor = .funChatNetworkBrokenTitleColor
     getFunInputView()?.funDelegate = self
   }
 
@@ -185,11 +185,12 @@ open class FunChatViewController: ChatViewController, FunChatInputViewDelegate, 
         }
       }
     case .changed:
-      let location = gesture.location(in: view)
-      if location.y < UIScreen.main.bounds.height - FunRecordAudioView.getGestureHeight() {
-        recordView?.changeToCancelStyle()
+      guard let recordView = recordView else { return }
+      let location = gesture.location(in: recordView)
+      if location.y < recordView.recordGestureArea.frame.minY {
+        recordView.changeToCancelStyle()
       } else {
-        recordView?.changeToNormalStyle()
+        recordView.changeToNormalStyle()
       }
     case .ended:
       removeRecordView()
@@ -212,12 +213,15 @@ open class FunChatViewController: ChatViewController, FunChatInputViewDelegate, 
   }
 
   open func showRecordView() {
+    // 折叠屏展开态 UIScreen 可能是折叠后的尺寸，录音浮层必须按页面所在窗口铺满。
+    guard let window = view.window ?? UIApplication.shared.keyWindow else { return }
     if recordView == nil {
       let recordAudio = FunRecordAudioView()
       recordAudio.delegate = self
-      recordAudio.frame = UIScreen.main.bounds
+      recordAudio.frame = window.bounds
+      recordAudio.autoresizingMask = [.flexibleWidth, .flexibleHeight]
       recordView = recordAudio
-      UIApplication.shared.keyWindow?.addSubview(recordAudio)
+      window.addSubview(recordAudio)
     }
     startRecord()
   }
@@ -312,7 +316,12 @@ open class FunChatViewController: ChatViewController, FunChatInputViewDelegate, 
   }
 
   override open func tableView(_ tableView: UITableView, heightForRowAt indexPath: IndexPath) -> CGFloat {
+    guard indexPath.row < viewmodel.messages.count else { return 0 }
     let model = viewmodel.messages[indexPath.row]
+    if let contentModel = model as? MessageContentModel,
+       let viewport = chatViewport {
+      contentModel.applyViewport(viewport)
+    }
 
     if let contentModel = model as? MessageContentModel {
       if let tipModel = model as? MessageTipsModel {

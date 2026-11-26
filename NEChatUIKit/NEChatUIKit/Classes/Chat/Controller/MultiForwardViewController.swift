@@ -265,7 +265,7 @@ open class MultiForwardViewController: ChatBaseViewController, UINavigationContr
             url: imageUrl
           )
           showController.modalPresentationStyle = .overFullScreen
-          present(showController, animated: false, completion: nil)
+          presentDuoPreview(showController, animated: false, completion: nil)
         }
       }
 
@@ -279,7 +279,7 @@ open class MultiForwardViewController: ChatBaseViewController, UINavigationContr
         videoPlayer.videoUrl = url
         videoPlayer.totalTime = object.duration
         print("video url : ", videoPlayer.videoUrl as Any)
-        present(videoPlayer, animated: true, completion: nil)
+        presentDuoPreview(videoPlayer, animated: true, completion: nil)
       } else if let urlString = object.url, let path = object.path,
                 let videoModel = model as? MessageVideoModel {
         print("fetch message attachment")

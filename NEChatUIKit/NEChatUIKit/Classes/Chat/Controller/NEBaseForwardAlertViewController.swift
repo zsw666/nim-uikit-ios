@@ -56,6 +56,8 @@ open class NEBaseForwardAlertViewController: UIViewController, UICollectionViewD
   var sureBlock: ForwardCallBack?
   var type = chatLocalizable("operation_forward") // 合并转发/逐条转发/转发
   var context = ""
+  /// attach 的来源页；自适应宿主下 parent 是窗口根，需要靠它还原聊天页状态。
+  private weak var attachedSource: UIViewController?
 
   public let sureBtn = UIButton()
   public let tip = UILabel()
@@ -127,9 +129,42 @@ open class NEBaseForwardAlertViewController: UIViewController, UICollectionViewD
 
   override open func viewWillAppear(_ animated: Bool) {
     super.viewWillAppear(animated)
-    if let parent = parent as? ChatViewController {
-      parent.isCurrentPage = false
+    if let chat = (parent as? ChatViewController) ?? (attachedSource as? ChatViewController) {
+      chat.isCurrentPage = false
     }
+  }
+
+  /// 与 v10.9.77 一致：自适应宿主下挂到窗口根控制器并铺满窗口，
+  /// 避免弹窗被聊天详情列裁切或因列宽变化跑到屏幕外。
+  open func attach(to source: UIViewController) {
+    attachedSource = source
+    let keyWindow = UIApplication.shared.connectedScenes
+      .compactMap { $0 as? UIWindowScene }
+      .flatMap(\.windows)
+      .first { $0.isKeyWindow }
+    // 群组选择回调时聊天页可能暂时不在窗口层级，此时回退到 keyWindow，
+    // 否则会误挂到聊天列。非自适应不启用该回退。
+    let window = source.view.window
+      ?? (NEPhotoBrowserAdaptiveGate.isActive ? keyWindow : nil)
+    // 与 v10.9.77 OC 实现一致：自适应宿主或聊天页比窗口窄时挂到窗口层，
+    // 不依赖 window.rootViewController 是否存在（v9 的部分窗口根可能为空）。
+    let sourceIsNarrowerThanWindow = window.map {
+      $0.bounds.width > source.view.bounds.width + 1
+    } ?? false
+    let attachToWindow = window != nil
+      && (NEPhotoBrowserAdaptiveGate.isActive || sourceIsNarrowerThanWindow)
+    let host = attachToWindow ? (window?.rootViewController ?? source) : source
+    host.addChild(self)
+    let container: UIView
+    if attachToWindow, let window = window {
+      container = window
+    } else {
+      container = host.view
+    }
+    container.addSubview(view)
+    view.frame = container.bounds
+    view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+    didMove(toParent: host)
   }
 
   override open func viewDidLoad() {
@@ -345,8 +380,8 @@ open class NEBaseForwardAlertViewController: UIViewController, UICollectionViewD
   }
 
   func removeSelf() {
-    if let parent = parent as? ChatViewController {
-      parent.isCurrentPage = true
+    if let chat = (parent as? ChatViewController) ?? (attachedSource as? ChatViewController) {
+      chat.isCurrentPage = true
     }
     view.removeFromSuperview()
     removeFromParent()

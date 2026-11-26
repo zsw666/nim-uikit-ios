@@ -11,8 +11,8 @@ open class FunConversationSearchCell: NEBaseConversationSearchCell {
     super.setupSubviews()
     headImge.layer.cornerRadius = 4.0
 
-    headImge.updateLayoutConstraint(firstItem: headImge, seconedItem: nil, attribute: .width, constant: 40)
-    headImge.updateLayoutConstraint(firstItem: headImge, seconedItem: nil, attribute: .height, constant: 40)
+    headImge.updateLayoutConstraint(firstItem: headImge, secondItem: nil, attribute: .width, constant: 40)
+    headImge.updateLayoutConstraint(firstItem: headImge, secondItem: nil, attribute: .height, constant: 40)
 
     let bottomLine = UIView()
     bottomLine.translatesAutoresizingMaskIntoConstraints = false

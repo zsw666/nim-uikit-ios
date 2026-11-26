@@ -23,26 +23,26 @@ open class NEBaseConversationSearchCell: TextBaseCell {
           subTitleLabel.text = userInfo.userId
 
           if let imageName = userInfo.userInfo?.avatarUrl, !imageName.isEmpty {
-            headImge.setTitle("")
-            headImge.sd_setImage(with: URL(string: imageName), completed: nil)
-            headImge.backgroundColor = .clear
+            headImageView.setTitle("")
+            headImageView.sd_setImage(with: URL(string: imageName), completed: nil)
+            headImageView.backgroundColor = .clear
           } else {
-            headImge.setTitle(userInfo.showName() ?? "")
-            headImge.sd_setImage(with: nil, completed: nil)
-            headImge.backgroundColor = UIColor.colorWithString(string: userInfo.userId)
+            headImageView.setTitle(userInfo.showName() ?? "")
+            headImageView.sd_setImage(with: nil, completed: nil)
+            headImageView.backgroundColor = UIColor.colorWithString(string: userInfo.userId)
           }
         }
         if let teamInfo = searchModel?.teamInfo {
           titleLabel.text = teamInfo.getShowName()
           subTitleLabel.text = nil
           if let imageName = teamInfo.avatarUrl, !imageName.isEmpty {
-            headImge.setTitle("")
-            headImge.sd_setImage(with: URL(string: imageName), completed: nil)
-            headImge.backgroundColor = .clear
+            headImageView.setTitle("")
+            headImageView.sd_setImage(with: URL(string: imageName), completed: nil)
+            headImageView.backgroundColor = .clear
           } else {
-            headImge.setTitle(teamInfo.getShowName())
-            headImge.sd_setImage(with: nil, completed: nil)
-            headImge.backgroundColor = UIColor.colorWithString(string: teamInfo.teamId)
+            headImageView.setTitle(teamInfo.getShowName())
+            headImageView.sd_setImage(with: nil, completed: nil)
+            headImageView.backgroundColor = UIColor.colorWithString(string: teamInfo.teamId)
           }
         }
       }
@@ -84,6 +84,6 @@ open class NEBaseConversationSearchCell: TextBaseCell {
   }
 
   func getRangeTextColor() -> UIColor {
-    UIColor.ne_blueText
+    UIColor(hexString: "#337EFF")
   }
 }

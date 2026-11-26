@@ -28,8 +28,8 @@ target 'app' do
   pod 'NERtcSDK/RtcBasic'                   #  RTC 音视频基础组件
   pod 'NERtcSDK/Nenn'                       #  RTC 音视频神经网络组件（使用背景虚化功能需要集成）
   pod 'NERtcSDK/Segment'                    #  RTC 音视频背景分割组件（使用背景虚化功能需要集成）
-  pod 'NERtcCallKit/NOS_Special', '2.2.0'
-  pod 'NERtcCallUIKit/NOS_Special', '2.2.0' # (源码地址：https://github.com/netease-kit/NEVideoCall-1to1/tree/main/NLiteAVDemo-iOS-ObjC/CallKit)
+  pod 'NERtcCallKit/NOS_Special', '2.6.0'
+  pod 'NERtcCallUIKit/NOS_Special', '2.6.0' # (源码地址：https://github.com/netease-kit/NEVideoCall-1to1/tree/main/NLiteAVDemo-iOS-ObjC/CallKit)
 
   # 如果需要查看UI部分源码请注释掉以上在线依赖，打开下面的本地依赖
 #    pod 'NEContactUIKit', :path => 'NEContactUIKit/NEContactUIKit.podspec'
@@ -37,6 +37,7 @@ target 'app' do
 #    pod 'NETeamUIKit', :path => 'NETeamUIKit/NETeamUIKit.podspec'
 #    pod 'NEChatUIKit', :path => 'NEChatUIKit/NEChatUIKit.podspec'
 #    pod 'NEMapKit', :path => 'NEMapKit/NEMapKit.podspec'
+#    pod 'NEAdaptiveUIKit', :path => 'NEAdaptiveUIKit/NEAdaptiveUIKit.podspec'
 
 end
 

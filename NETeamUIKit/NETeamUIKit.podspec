@@ -5,24 +5,58 @@
 # Any lines starting with a # are optional, but their use is encouraged
 # To learn more about a Podspec see https://guides.cocoapods.org/syntax/podspec.html
 #
-
-# 配置内容详见：../PodConfigs/config_podspec.rb
 require_relative "../PodConfigs/config_podspec.rb"
+require_relative "../PodConfigs/config_third.rb"
+require_relative "../PodConfigs/config_local_common.rb"
+require_relative "../PodConfigs/config_local_core.rb"
+require_relative "../PodConfigs/config_local_im.rb"
 
-Pod::Spec.new do |spec|
-  spec.name         = 'NETeamUIKit'
-  spec.version      = YXConfig.imuikit_version
-  spec.summary      = 'Netease XKit'
-  spec.homepage         = YXConfig.homepage
-  spec.license          = YXConfig.license
-  spec.author           = YXConfig.author
-  spec.ios.deployment_target = YXConfig.deployment_target
-  spec.swift_version = YXConfig.swift_version
-  spec.source           = { :git => '', :tag => spec.version.to_s }
-  spec.source_files = 'NETeamUIKit/Classes/**/*'
-  spec.resource = 'NETeamUIKit/Assets/**/*'
-  YXConfig.pod_target_xcconfig(spec)  
+Pod::Spec.new do |s|
+  s.name             = 'NETeamUIKit'
+  s.version          = YXConfig.imuikit_version
+  s.summary          = 'Netease XKit'
+  s.homepage         = YXConfig.homepage
+  s.license          = YXConfig.license
+  s.author           = YXConfig.author
+  s.ios.deployment_target = YXConfig.deployment_target
+  s.swift_version = YXConfig.swift_version
+  
+  if ENV["USE_SOURCE_FILES"] == "true"
+    s.source = { :git => "https://github.com/netease-kit/" }
+    
+    s.source_files = 'NETeamUIKit/Classes/**/*'
+    s.resource = 'NETeamUIKit/Assets/**/*'
+    s.dependency NECommonUIKit.name
+    s.dependency NEChatKit.name
+  else
+    s.source = { :http => "https://yx-web-nosdn.netease.im/package/NETeamUIKit_iOS_v9.4.0.framework.zip?download=NETeamUIKit_iOS_v9.4.0.framework.zip" }
+    
+    s.subspec 'NOS' do |nos|
+      nos.vendored_frameworks = 'NETeamUIKit.xcframework'
+      nos.dependency NEChatKit.NOS, YXConfig.imuikit_version
+      nos.dependency NECommonUIKit.name, NECommonUIKit.version
+    end
+    
+    s.subspec 'NOS_Special' do |nos|
+      nos.vendored_frameworks = 'NETeamUIKit.xcframework'
+      nos.dependency NEChatKit.NOS_Special, YXConfig.imuikit_version
+      nos.dependency NECommonUIKit.name, NECommonUIKit.version
+    end
+    
+    s.subspec 'FCS' do |fcs|
+      fcs.vendored_frameworks = 'NETeamUIKit.xcframework'
+      fcs.dependency NEChatKit.FCS, YXConfig.imuikit_version
+      fcs.dependency NECommonUIKit.name, NECommonUIKit.version
+    end
+    
+    s.subspec 'FCS_Special' do |fcs|
+      fcs.vendored_frameworks = 'NETeamUIKit.xcframework'
+      fcs.dependency NEChatKit.FCS_Special, YXConfig.imuikit_version
+      fcs.dependency NECommonUIKit.name, NECommonUIKit.version
+    end
+    s.default_subspecs = 'NOS'
+  end
 
-  spec.dependency 'NEChatUIKit'
+  YXConfig.pod_target_xcconfig(s)
 
 end
