@@ -29,7 +29,7 @@ Pod::Spec.new do |s|
     s.dependency NEChatKit.name
     s.dependency NECommonUIKit.name
   else
-    s.source = { :http => "https://yx-web-nosdn.netease.im/xkit/IMUIKit/9.6.0/NEChatUIKit_iOS_v9.6.0.framework.zip?download=NEChatUIKit_iOS_v9.6.0.framework.zip" }
+    s.source = { :http => "https://yx-web-nosdn.netease.im/xkit/IMUIKit/9.8.0/1795689271/NEContactUIKit_iOS_v9.8.0.framework.zip?download=NEContactUIKit_iOS_v9.8.0.framework.zip" }
     
     s.subspec 'NOS' do |nos|
       nos.vendored_frameworks = 'NEContactUIKit.xcframework'
