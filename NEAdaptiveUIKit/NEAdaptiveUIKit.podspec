@@ -1,7 +1,7 @@
 require_relative '../PodConfigs/config_podspec.rb'
 
 # 发布二进制后再补默认制品地址（当前没有 9.x 制品，默认走源码路径）。
-adaptive_default_artifact_url = "https://yx-web-nosdn.netease.im/xkit/IMUIKit/9.8.0/1795689271/NEAdaptiveUIKit_iOS_v9.8.0.framework.zip?download=NEAdaptiveUIKit_iOS_v9.8.0.framework.zip"
+adaptive_default_artifact_url = "https://yx-web-nosdn.netease.im/xkit/IMUIKit/9.8.0/1795750925/NEAdaptiveUIKit_iOS_v9.8.0.framework.zip?download=NEAdaptiveUIKit_iOS_v9.8.0.framework.zip"
 adaptive_artifact_url = ENV['NEADAPTIVE_UIKIT_ARTIFACT_URL'] || adaptive_default_artifact_url
 
 Pod::Spec.new do |s|

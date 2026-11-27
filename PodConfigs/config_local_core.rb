@@ -38,7 +38,7 @@ module NECoreIMKit
   end
 
   def self.version
-    "9.6.7-rc40"
+    "9.6.11"
   end
 
   def self.path

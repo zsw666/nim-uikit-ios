@@ -9,7 +9,7 @@ module NECommonKit
   end
 
   def self.version
-    "9.7.8"
+    "9.7.9"
   end
 
   def self.path
@@ -38,7 +38,7 @@ module NECommonUIKit
   end
 
   def self.version
-    "9.8.5"
+    "9.8.6"
   end
 
   def self.path
