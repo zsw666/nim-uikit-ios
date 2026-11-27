@@ -21,41 +21,12 @@ Pod::Spec.new do |s|
   s.ios.deployment_target = YXConfig.deployment_target
   s.swift_version = YXConfig.swift_version
   
-  if ENV["USE_SOURCE_FILES"] == "true"
-    s.source = { :git => "https://github.com/netease-kit/" }
+    s.source = { :git => "https://github.com/netease-kit/nim-uikit-ios.git", :tag => "v#{s.version}" }
 
     s.source_files = 'NEContactUIKit/Classes/**/*'
     s.resource = 'NEContactUIKit/Assets/**/*'
-    s.dependency NEChatKit.name
-    s.dependency NECommonUIKit.name
-  else
-    s.source = { :http => "https://yx-web-nosdn.netease.im/xkit/IMUIKit/9.8.0/1795689271/NEContactUIKit_iOS_v9.8.0.framework.zip?download=NEContactUIKit_iOS_v9.8.0.framework.zip" }
-    
-    s.subspec 'NOS' do |nos|
-      nos.vendored_frameworks = 'NEContactUIKit.xcframework'
-      nos.dependency NEChatKit.NOS, YXConfig.imuikit_version
-      nos.dependency NECommonUIKit.name, NECommonUIKit.version
-    end
-    
-    s.subspec 'NOS_Special' do |nos|
-      nos.vendored_frameworks = 'NEContactUIKit.xcframework'
-      nos.dependency NEChatKit.NOS_Special, YXConfig.imuikit_version
-      nos.dependency NECommonUIKit.name, NECommonUIKit.version
-    end
-    
-    s.subspec 'FCS' do |fcs|
-      fcs.vendored_frameworks = 'NEContactUIKit.xcframework'
-      fcs.dependency NEChatKit.FCS, YXConfig.imuikit_version
-      fcs.dependency NECommonUIKit.name, NECommonUIKit.version
-    end
-    
-    s.subspec 'FCS_Special' do |fcs|
-      fcs.vendored_frameworks = 'NEContactUIKit.xcframework'
-      fcs.dependency NEChatKit.FCS_Special, YXConfig.imuikit_version
-      fcs.dependency NECommonUIKit.name, NECommonUIKit.version
-    end
-    s.default_subspecs = 'NOS'
-  end
+    s.dependency NEChatKit.name, YXConfig.imuikit_version
+    s.dependency NECommonUIKit.name, NECommonUIKit.version
 
   YXConfig.pod_target_xcconfig(s)
 

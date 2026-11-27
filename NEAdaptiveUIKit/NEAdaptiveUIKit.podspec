@@ -13,12 +13,7 @@ Pod::Spec.new do |s|
   s.author           = YXConfig.author
   s.ios.deployment_target = '15.0'
   s.swift_version = '5.9'
-  if ENV['USE_SOURCE_FILES'] == 'true' || adaptive_artifact_url.nil?
     s.source = { :git => 'https://github.com/netease-kit/nim-uikit-ios.git', :tag => "v#{s.version}" }
     s.source_files = 'NEAdaptiveUIKit/Classes/**/*.swift'
-  else
-    s.source = { :http => adaptive_artifact_url }
-    s.vendored_frameworks = 'NEAdaptiveUIKit.xcframework'
-  end
   YXConfig.pod_target_xcconfig(s)
 end

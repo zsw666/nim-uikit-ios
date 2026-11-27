@@ -21,51 +21,14 @@ Pod::Spec.new do |s|
   s.ios.deployment_target = YXConfig.deployment_target
   s.static_framework = true
   
-  if ENV["USE_SOURCE_FILES"] == "true"
-    s.source = { :git => "https://github.com/netease-kit/" }
+    s.source = { :git => "https://github.com/netease-kit/nim-uikit-ios.git", :tag => "v#{s.version}" }
 
     s.source_files = 'NEMapKit/Classes/**/*'
     s.dependency 'AMap2DMap'
     s.dependency 'AMapSearch'
     s.dependency 'AMapLocation'
-    s.dependency NEChatUIKit.name
-    s.dependency NEChatKit.name
-  else
-    s.source = { :http => "https://yx-web-nosdn.netease.im/xkit/IMUIKit/9.8.0/1795689271/NEMapKit_iOS_v9.8.0.framework.zip?download=NEMapKit_iOS_v9.8.0.framework.zip" }
-
-    s.subspec 'NOS' do |nos|
-      nos.vendored_frameworks = 'NEMapKit.xcframework'
-      nos.dependency 'AMap2DMap'
-      nos.dependency 'AMapSearch'
-      nos.dependency 'AMapLocation'
-      nos.dependency NEChatUIKit.NOS, YXConfig.imuikit_version
-    end
-
-    s.subspec 'NOS_Special' do |nos|
-      nos.vendored_frameworks = 'NEMapKit.xcframework'
-      nos.dependency 'AMap2DMap'
-      nos.dependency 'AMapSearch'
-      nos.dependency 'AMapLocation'
-      nos.dependency NEChatUIKit.NOS_Special, YXConfig.imuikit_version
-    end
-
-    s.subspec 'FCS' do |fcs|
-      fcs.vendored_frameworks = 'NEMapKit.xcframework'
-      fcs.dependency 'AMap2DMap'
-      fcs.dependency 'AMapSearch'
-      fcs.dependency 'AMapLocation'
-      fcs.dependency NEChatUIKit.FCS, YXConfig.imuikit_version
-    end
-
-    s.subspec 'FCS_Special' do |fcs|
-      fcs.vendored_frameworks = 'NEMapKit.xcframework'
-      fcs.dependency 'AMap2DMap'
-      fcs.dependency 'AMapSearch'
-      fcs.dependency 'AMapLocation'
-      fcs.dependency NEChatUIKit.FCS_Special, YXConfig.imuikit_version
-    end
-    s.default_subspecs = 'NOS'
-  end
+    s.dependency NEChatUIKit.name, YXConfig.imuikit_version
+    s.dependency NEChatKit.name, YXConfig.imuikit_version
 
   YXConfig.pod_target_xcconfig(s)
 end
